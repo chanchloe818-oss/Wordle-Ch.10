@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>言葉を当てるゲーム - みんなの日本語 第1課〜第10課</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0c10;
+            font-family: 'Segoe UI', 'Noto Sans JP', system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1.5rem;
+            color: #eef2ff;
+        }
+        .game-container {
+            max-width: 700px;
+            width: 100%;
+            background: #11161f;
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+        .game-header {
+            padding: 1.5rem;
+            background: #0e121b;
+            border-bottom: 1px solid #2a2f3a;
+        }
+        h1 {
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, #F9E0A0, #FFB347);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .sub {
+            font-size: 0.75rem;
+            color: #8e9aaf;
+            margin-top: 5px;
+        }
+        .scoring-guide {
+            background: #1a202c;
+            border-radius: 1rem;
+            padding: 0.5rem;
+            margin-top: 10px;
+            font-size: 0.65rem;
+            text-align: center;
+            color: #9aa5bf;
+            border: 1px solid #2f3a48;
+        }
+        .input-reminder {
+            background: #1a202c;
+            border-radius: 1rem;
+            padding: 0.4rem;
+            margin-top: 5px;
+            font-size: 0.6rem;
+            text-align: center;
+            color: #ffcf8a;
+            border: 1px solid #2f3a48;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            background: #0c111a;
+            gap: 1rem;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #212733;
+        }
+        .stat-card {
+            background: #1a202c;
+            border-radius: 2rem;
+            padding: 0.3rem 1rem;
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+        }
+        .stat-label { font-size: 0.75rem; color: #9aa5bf; }
+        .stat-value { font-size: 1.5rem; font-weight: 800; color: #ffd966; }
+        .progress-area {
+            background: #0f141e;
+            padding: 0.8rem 1.5rem;
+            border-bottom: 1px solid #202531;
+        }
+        .progress-track {
+            background: #262e3c;
+            border-radius: 30px;
+            height: 8px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #ffb347, #ff8c42);
+            width: 0%;
+            height: 100%;
+            border-radius: 30px;
+            transition: width 0.3s;
+        }
+        .progress-text {
+            text-align: right;
+            font-size: 0.65rem;
+            margin-top: 5px;
+            color: #b9c3db;
+        }
+        .quiz-panel { padding: 1.5rem; }
+        .hint-container {
+            background: #1b212c;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #2b3240;
+        }
+        .hint-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+        }
+        .hint-title {
+            font-size: 0.7rem;
+            background: #ffb34720;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+            color: #ffcf8a;
+        }
+        .current-hint {
+            background: #0f131c;
+            padding: 0.8rem;
+            border-radius: 0.8rem;
+            margin-bottom: 0.8rem;
+            border-left: 3px solid #ffb347;
+        }
+        .current-hint p { margin: 5px 0; }
+        .hint-history {
+            margin-top: 0.8rem;
+            padding-top: 0.8rem;
+            border-top: 1px dashed #2f3a48;
+        }
+        .history-btn {
+            font-size: 0.65rem;
+            color: #8e9aaf;
+            cursor: pointer;
+            background: none;
+            padding: 0;
+        }
+        .history-btn:hover { color: #ffcf8a; }
+        .history-list {
+            display: none;
+            margin-top: 8px;
+            background: #0a0e15;
+            border-radius: 0.6rem;
+            padding: 0.5rem;
+        }
+        .history-list.show { display: block; }
+        .history-item {
+            font-size: 0.75rem;
+            padding: 5px 8px;
+            border-bottom: 1px solid #252c38;
+        }
+        .history-item:last-child { border-bottom: none; }
+        .history-item small {
+            color: #7c8aa0;
+            display: block;
+            margin-top: 3px;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #252e3c;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            font-family: inherit;
+            cursor: pointer;
+            color: #f0f3fa;
+        }
+        button:active { transform: scale(0.97); }
+        .btn-primary { background: #ff9f3d; color: #0a0c10; }
+        .btn-secondary { background: #2f3b4b; border: 1px solid #4b5b72; }
+        .btn-danger { background: #3c2a2f; color: #ffb3a1; border: 1px solid #a1533f; }
+        input {
+            width: 100%;
+            padding: 0.9rem;
+            font-size: 1.1rem;
+            background: #0b1018;
+            border: 2px solid #2f3a48;
+            border-radius: 2rem;
+            color: #fff;
+            text-align: center;
+            outline: none;
+        }
+        input:focus { border-color: #ffb347; }
+        .feedback {
+            background: #10161f;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            margin: 1rem 0;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        .correct-feedback { background: #1d3b2b; color: #b8f2c2; }
+        .wrong-feedback { background: #3e2723; color: #ffbcaf; }
+        .success-card {
+            background: #1f2d24;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            margin-top: 1rem;
+        }
+        .success-card p {
+            margin: 5px 0;
+            font-size: 0.85rem;
+        }
+        .encourage {
+            font-size: 0.8rem;
+            color: #ffdfb3;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        @media (max-width: 550px) {
+            .quiz-panel { padding: 1rem; }
+            button { padding: 0.5rem 0.8rem; font-size: 0.7rem; }
+            .stat-value { font-size: 1.2rem; }
+            .scoring-guide { font-size: 0.55rem; }
+            .input-reminder { font-size: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="game-header">
+        <h1>📖 言葉（ことば）を当（あ）てるゲーム</h1>
+        <div class="sub">みんなの日本語 第1課〜第10課 単語（たんご）チャレンジ</div>
+        <div class="scoring-guide">
+            🎯 ヒント1つ目=10点 | 🔍 ヒント2つ目=7点 | 📖 ヒント3つ目=5点 | 💔 失敗=0点
+        </div>
+        <div class="scoring-guide" style="margin-top: 5px;">
+            🎯 1st hint = 10 pts | 🔍 2nd hint = 7 pts | 📖 3rd hint = 5 pts | 💔 Fail = 0 pts
+        </div>
+        <div class="input-reminder">
+            ※ 漢字（かんじ）またはひらがなで入力（にゅうりょく）してください / Please enter in kanji or hiragana
+        </div>
+    </div>
+    <div class="stats">
+        <div class="stat-card"><span class="stat-label">⭐ 得点（とくてん）</span><span class="stat-value" id="scoreValue">0</span></div>
+        <div class="stat-card"><span class="stat-label">❤️ 残（のこ）り回数（かいすう）</span><span class="stat-value" id="attemptsValue">3</span></div>
+        <div class="stat-card"><span class="stat-label">📚 完了（かんりょう）</span><span class="stat-value" id="completedValue">0</span><span class="stat-label">/</span><span id="totalValue">0</span></div>
+    </div>
+    <div class="progress-area">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-text" id="progressText">進捗（しんちょく） 0%</div>
+    </div>
+    <div class="quiz-panel">
+        <div class="hint-container">
+            <div class="hint-header">
+                <span class="hint-title">💡 現在（げんざい）のヒント</span>
+                <span id="hintCounter">1 / 3</span>
+            </div>
+            <div class="current-hint">
+                <p><span id="hintJp">---</span></p>
+                <p><span id="hintEn">---</span></p>
+            </div>
+            <div class="hint-history">
+                <button id="historyBtn" class="history-btn">📜 過去（かこ）のヒントを表示（ひょうじ） ▼</button>
+                <div id="historyList" class="history-list"></div>
+            </div>
+        </div>
+        <button id="nextHintBtn" class="btn-secondary" style="width:100%; margin-bottom:1rem;">🔍 次（つぎ）のヒント / Next Hint</button>
+        <input type="text" id="answerInput" placeholder="答（こた）えを入力（にゅうりょく） (例: わたし, 私, かばん)" autocomplete="off">
+        <div class="btn-group">
+            <button id="submitBtn" class="btn-primary">✅ 答（こた）える / Submit</button>
+            <button id="restartBtn" class="btn-danger">🔄 リスタート / Restart</button>
+        </div>
+        <div id="feedbackArea"></div>
+        <div id="extraInfoArea"></div>
+        <div id="nextWordArea"></div>
+    </div>
+</div>
+
+<script>
+const VOCAB = [
+    { word: "わたし", kanji: "私", reading: "わたし", meaning: "I; me", explanation: "自分（じぶん）をいう言葉（ことば）", hints: [
+        { jp: "自分（じぶん）のことを言（い）うとき、最初（さいしょ）に使（つか）う言葉（ことば）", en: "First word when talking about yourself" },
+        { jp: "はじめて会（あ）うとき、自分（じぶん）の名前（なまえ）を言（い）う前（まえ）に使（つか）う", en: "Before saying your name when meeting someone" },
+        { jp: "英語（えいご）の 'I' と同（おな）じ意味（いみ）", en: "Same meaning as 'I' in English" }
+    ]},
+    { word: "あなた", kanji: "貴方", reading: "あなた", meaning: "you", explanation: "相手（あいて）をいう言葉（ことば）", hints: [
+        { jp: "話（はな）している相手（あいて）を指（さ）す言葉（ことば）", en: "Points to the person you're talking to" },
+        { jp: "相手（あいて）の名前（なまえ）がわからないとき使（つか）う", en: "Used when you don't know someone's name" },
+        { jp: "英語（えいご）の 'you' と同（おな）じ意味（いみ）", en: "Same meaning as 'you' in English" }
+    ]},
+    { word: "これ", reading: "これ", meaning: "this", explanation: "近（ちか）くのものをいう言葉（ことば）", hints: [
+        { jp: "話（はな）している人（ひと）の手元（てもと）や、すぐそばを指（さ）す", en: "Points to something in speaker's hand or right next to them" },
+        { jp: "「___はペンです」のように近（ちか）くのものを紹介（しょうかい）するときに使（つか）う", en: "Used like '___ is a pen' to introduce something close" },
+        { jp: "英語（えいご）の 'this' と同（おな）じ意味（いみ）", en: "Same meaning as 'this' in English" }
+    ]},
+    { word: "それ", reading: "それ", meaning: "that", explanation: "相手（あいて）の近（ちか）くのもの", hints: [
+        { jp: "聞（き）いている人（ひと）のそばにあるものを指（さ）す", en: "Points to something near the listener" },
+        { jp: "「___はあなたの本（ほん）ですか？」と相手（あいて）の持（も）ち物（もの）を聞（き）くときに使（つか）う", en: "Used like 'Is ___ your book?' when asking about listener's possession" },
+        { jp: "英語（えいご）の 'that' と同（おな）じ意味（いみ）", en: "Same meaning as 'that' in English" }
+    ]},
+    { word: "あれ", reading: "あれ", meaning: "that over there", explanation: "遠（とお）くのもの", hints: [
+        { jp: "話（はな）している人（ひと）からも聞（き）いている人（ひと）からも遠（とお）いものを指（さ）す", en: "Points to something far from both speaker and listener" },
+        { jp: "「___は富士山（ふじさん）です」と遠（とお）くにあるものを指（さ）し示（しめ）すときに使（つか）う", en: "Used like '___ over there is Mt. Fuji' to point at distant things" },
+        { jp: "英語（えいご）の 'that over there' の意味（いみ）", en: "Means 'that over there' in English" }
+    ]},
+    { word: "ほん", kanji: "本", reading: "ほん", meaning: "book", explanation: "読（よ）むもの", hints: [
+        { jp: "手（て）で持（も）ってページをめくる", en: "Hold it and turn pages" },
+        { jp: "勉強（べんきょう）や読書（どくしょ）に使（つか）う", en: "Used for studying and reading" },
+        { jp: "本棚（ほんだな）にしまう", en: "Stored on a bookshelf" }
+    ]},
+    { word: "かばん", kanji: "鞄", reading: "かばん", meaning: "bag", explanation: "ものを入（い）れる", hints: [
+        { jp: "学校（がっこう）や仕事（しごと）に持（も）っていく", en: "Take it to school or work" },
+        { jp: "中（なか）に本（ほん）やペンなどを入（い）れる", en: "Put books and pens inside" },
+        { jp: "肩（かた）にかけたり手（て）に持（も）ったりする", en: "Carry on shoulder or by hand" }
+    ]},
+    { word: "えんぴつ", kanji: "鉛筆", reading: "えんぴつ", meaning: "pencil", explanation: "書（か）く道具（どうぐ）", hints: [
+        { jp: "勉強（べんきょう）やテストでよく使（つか）う", en: "Often used for studying and tests" },
+        { jp: "間違（まちが）えたとき消（け）しゴムで消（け）せる", en: "Can erase mistakes with an eraser" },
+        { jp: "芯（しん）を削（けず）って使（つか）う", en: "Need to sharpen to use" }
+    ]},
+    { word: "くるま", kanji: "車", reading: "くるま", meaning: "car", explanation: "人（ひと）を乗（の）せて走（はし）る", hints: [
+        { jp: "道（みち）を走（はし）る乗（の）り物（もの）", en: "A vehicle that runs on roads" },
+        { jp: "ハンドルを回（まわ）して曲（ま）がる", en: "Turn the steering wheel to turn" },
+        { jp: "ガソリンや電気（でんき）で動（うご）く", en: "Runs on gasoline or electricity" }
+    ]},
+    { word: "がっこう", kanji: "学校", reading: "がっこう", meaning: "school", explanation: "勉強（べんきょう）する場所（ばしょ）", hints: [
+        { jp: "先生（せんせい）と生徒（せいと）が集（あつ）まる場所（ばしょ）", en: "Where teachers and students gather" },
+        { jp: "教室（きょうしつ）や体育館（たいいくかん）がある", en: "Has classrooms and a gym" },
+        { jp: "毎日（まいにち）通（かよ）う場所（ばしょ）", en: "Place you go every day" }
+    ]},
+    { word: "せんせい", kanji: "先生", reading: "せんせい", meaning: "teacher", explanation: "教（おし）える人（ひと）", hints: [
+        { jp: "黒板（こくばん）の前（まえ）に立（た）つ人（ひと）", en: "Stands in front of the blackboard" },
+        { jp: "生徒（せいと）に教（おし）える仕事（しごと）", en: "Job teaching students" },
+        { jp: "学校（がっこう）で働（はたら）く人（ひと）", en: "Person who works at school" }
+    ]},
+    { word: "つくえ", kanji: "机", reading: "つくえ", meaning: "desk", explanation: "ものを置（お）いて使（つか）う", hints: [
+        { jp: "勉強（べんきょう）するとき使（つか）う家具（かぐ）", en: "Furniture for studying" },
+        { jp: "引（ひ）き出（だ）しがついていることが多（おお）い", en: "Often has drawers" },
+        { jp: "椅子（いす）とセットで使（つか）う", en: "Used together with a chair" }
+    ]},
+    { word: "いす", kanji: "椅子", reading: "いす", meaning: "chair", explanation: "座（すわ）るもの", hints: [
+        { jp: "おしりを乗（の）せる家具（かぐ）", en: "Furniture for your bottom" },
+        { jp: "机（つくえ）の前（まえ）にあることが多（おお）い", en: "Often in front of a desk" },
+        { jp: "座（すわ）るときに使（つか）う", en: "Used when sitting" }
+    ]}
+];
+
+let gameWords = [], currentIndex = 0, currentWord = null, currentHintLevel = 1, hintsHistory = [];
+let attempts = 3, score = 0, completed = 0, canAnswer = true, waitingForNext = false, pointsEarnedForCurrentWord = false;
+
+const scoreEl = document.getElementById('scoreValue');
+const attemptsEl = document.getElementById('attemptsValue');
+const completedEl = document.getElementById('completedValue');
+const totalEl = document.getElementById('totalValue');
+const progressFill = document.getElementById('progressFill');
+const progressText = document.getElementById('progressText');
+const hintJp = document.getElementById('hintJp');
+const hintEn = document.getElementById('hintEn');
+const hintCounter = document.getElementById('hintCounter');
+const historyListDiv = document.getElementById('historyList');
+const historyBtn = document.getElementById('historyBtn');
+const answerInput = document.getElementById('answerInput');
+const submitBtn = document.getElementById('submitBtn');
+const nextHintBtn = document.getElementById('nextHintBtn');
+const restartBtn = document.getElementById('restartBtn');
+const feedbackArea = document.getElementById('feedbackArea');
+const extraInfoArea = document.getElementById('extraInfoArea');
+const nextWordArea = document.getElementById('nextWordArea');
+
+function getPoints() {
+    if (currentHintLevel === 1) return 10;
+    if (currentHintLevel === 2) return 7;
+    return 5;
+}
+
+function playSound(type) {
+    try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = 'sine';
+        if (type === 'correct') {
+            osc.frequency.value = 880;
+            gain.gain.value = 0.1;
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.2);
+        } else {
+            osc.frequency.value = 520;
+            gain.gain.value = 0.08;
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.15);
+        }
+        setTimeout(() => audioCtx.close(), 300);
+    } catch(e) { }
+}
+
+function isValidAnswer(input, obj) {
+    const norm = input.trim().toLowerCase();
+    if (!norm) return false;
+    const candidates = [obj.word.toLowerCase(), obj.reading.toLowerCase()];
+    if (obj.kanji) candidates.push(obj.kanji.toLowerCase());
+    return candidates.includes(norm);
+}
+
+function getDisplayWord(obj) {
+    if (obj.kanji && obj.kanji !== obj.word) return `${obj.kanji}（${obj.word}）`;
+    return obj.word;
+}
+
+function updateUI() {
+    scoreEl.innerText = score;
+    attemptsEl.innerText = attempts;
+    completedEl.innerText = completed;
+    const total = gameWords.length;
+    totalEl.innerText = total;
+    const percent = total === 0 ? 0 : (completed / total) * 100;
+    progressFill.style.width = percent + '%';
+    progressText.innerText = `進捗（しんちょく） ${Math.floor(percent)}% (${completed}/${total})`;
+    answerInput.disabled = waitingForNext || !canAnswer;
+}
+
+function updateHistory() {
+    if (!hintsHistory.length) {
+        historyListDiv.innerHTML = '<div class="history-item">ヒントを表示（ひょうじ）するとここに履歴（りれき）が残（のこ）ります</div>';
+        return;
+    }
+    let html = '';
+    for (let i = 0; i < hintsHistory.length; i++) {
+        html += `<div class="history-item"><strong>ヒント ${i+1}:</strong> ${hintsHistory[i].jp}<br><small>${hintsHistory[i].en}</small></div>`;
+    }
+    historyListDiv.innerHTML = html;
+}
+
+function renderHint() {
+    if (!currentWord) return;
+    const hints = currentWord.hints;
+    if (!hints || hints.length === 0) {
+        hintJp.innerText = "ヒントがありません";
+        hintEn.innerText = "No hints";
+        hintCounter.innerText = "0 / 0";
+        return;
+    }
+    const maxHints = hints.length;
+    const level = Math.min(currentHintLevel, maxHints);
+    hintCounter.innerText = `${level} / ${maxHints}`;
+    hintJp.innerText = hints[level-1].jp;
+    hintEn.innerText = hints[level-1].en;
+}
+
+function addToHistory() {
+    if (!currentWord) return;
+    const hints = currentWord.hints;
+    if (!hints || currentHintLevel > hints.length) return;
+    const cur = hints[currentHintLevel - 1];
+    if (!hintsHistory.some(h => h.jp === cur.jp)) {
+        hintsHistory.push({ jp: cur.jp, en: cur.en });
+    }
+    updateHistory();
+}
+
+function nextHint() {
+    if (!currentWord || waitingForNext || !canAnswer) return;
+    const maxHints = currentWord.hints?.length || 3;
+    if (currentHintLevel < maxHints) {
+        currentHintLevel++;
+        addToHistory();
+        renderHint();
+        feedbackArea.innerHTML = '<div>🔎 ヒントを表示（ひょうじ）しました</div>';
+    } else {
+        feedbackArea.innerHTML = '<div style="color:#ffaa66;">⚠️ これ以上（いじょう）ヒントはありません</div>';
+    }
+}
+
+function loadNextWord() {
+    currentIndex++;
+    if (currentIndex >= gameWords.length) {
+        extraInfoArea.innerHTML = '<div class="success-card"><p>🏆 ゲームクリア！ すべての単語（たんご）をマスター！ 🏆</p><p>👏 おめでとうございます！ 👏</p></div>';
+        feedbackArea.innerHTML = '<div style="background:#1b3b2a; padding:0.8rem; border-radius:1rem;">🎉 完璧（かんぺき）です！ 🎉</div>';
+        nextWordArea.innerHTML = '';
+        answerInput.disabled = true;
+        submitBtn.disabled = true;
+        nextHintBtn.disabled = true;
+        canAnswer = false;
+        waitingForNext = false;
+        return;
+    }
+    loadWord();
+}
+
+function loadWord() {
+    currentWord = gameWords[currentIndex];
+    currentHintLevel = 1;
+    hintsHistory = [];
+    if (currentWord.hints && currentWord.hints.length > 0) {
+        hintsHistory.push({ jp: currentWord.hints[0].jp, en: currentWord.hints[0].en });
+    }
+    attempts = 3;
+    canAnswer = true;
+    waitingForNext = false;
+    pointsEarnedForCurrentWord = false;
+    updateUI();
+    renderHint();
+    updateHistory();
+    answerInput.value = '';
+    feedbackArea.innerHTML = '';
+    extraInfoArea.innerHTML = '';
+    nextWordArea.innerHTML = '';
+    answerInput.disabled = false;
+    submitBtn.disabled = false;
+    nextHintBtn.disabled = false;
+    answerInput.focus();
+}
+
+function handleCorrect() {
+    playSound('correct');
+    let pointsEarned = 0;
+    let pointsMsg = '';
+    if (!pointsEarnedForCurrentWord) {
+        pointsEarned = getPoints();
+        pointsEarnedForCurrentWord = true;
+        score += pointsEarned;
+        if (pointsEarned === 10) pointsMsg = '🎯 パーフェクト！ +10';
+        else if (pointsEarned === 7) pointsMsg = '👍 よくできました！ +7';
+        else pointsMsg = 'いいですね！次（つぎ）はもっと少（すく）ないヒントで！ +5';
+    }
+    completed++;
+    canAnswer = false;
+    waitingForNext = true;
+    updateUI();
+    const w = currentWord;
+    const displayWord = getDisplayWord(w);
+    extraInfoArea.innerHTML = `
+        <div class="success-card">
+            <p>🎉 正解（せいかい）！ Correct! 🎉</p>
+            <p>📖 単語（たんご）: ${displayWord}</p>
+            <p>🇬🇧 English: ${w.meaning}</p>
+            <p>🇯🇵 説明（せつめい）: ${w.explanation}</p>
+            <div class="encourage">✨ よくできました！ 次（つぎ）の単語（たんご）に進（すす）みましょう！ ✨</div>
+        </div>
+    `;
+    feedbackArea.innerHTML = `<div class="correct-feedback">✅ 正解（せいかい）！ ${pointsMsg}</div>`;
+    nextWordArea.innerHTML = '<button id="nextWordBtn" class="btn-primary" style="width:100%;">➡ 次（つぎ）の単語（たんご） / Next Word ⬅</button>';
+    document.getElementById('nextWordBtn')?.addEventListener('click', loadNextWord);
+}
+
+function handleWrong() {
+    playSound('wrong');
+    attempts--;
+    updateUI();
+    feedbackArea.innerHTML = `<div class="wrong-feedback">❌ ちがいます。 残（のこ）り回数（かいすう）: ${attempts} / 3 ❌</div>`;
+    if (attempts <= 0) {
+        canAnswer = false;
+        waitingForNext = true;
+        const w = currentWord;
+        const displayWord = getDisplayWord(w);
+        completed++;
+        updateUI();
+        feedbackArea.innerHTML = `<div class="wrong-feedback">💔 残念（ざんねん）... 正解（せいかい）: 「${displayWord}」 💔 (0点)</div>`;
+        extraInfoArea.innerHTML = `
+            <div class="success-card">
+                <p>📖 答（こた）え: ${displayWord}</p>
+                <p>意味（いみ）: ${w.meaning}</p>
+                <p>${w.explanation}</p>
+                <div class="encourage">📚 次（つぎ）はもっと頑張（がんば）りましょう！</div>
+            </div>
+        `;
+        nextWordArea.innerHTML = '<button id="nextWordBtn" class="btn-primary" style="width:100%;">➡ 次（つぎ）の単語（たんご） / Next Word ⬅</button>';
+        document.getElementById('nextWordBtn')?.addEventListener('click', loadNextWord);
+    }
+}
+
+function submitAnswer() {
+    if (!canAnswer || waitingForNext) {
+        feedbackArea.innerHTML = '<div>⚠️ 次（つぎ）の単語（たんご）に進（すす）んでください</div>';
+        return;
+    }
+    const userAnswer = answerInput.value.trim();
+    if (!userAnswer) {
+        feedbackArea.innerHTML = '<div>📝 答（こた）えを入力（にゅうりょく）してください</div>';
+        return;
+    }
+    if (isValidAnswer(userAnswer, currentWord)) {
+        handleCorrect();
+    } else {
+        handleWrong();
+    }
+    answerInput.value = '';
+}
+
+function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function initGame() {
+    gameWords = shuffleArray([...VOCAB]);
+    currentIndex = 0;
+    score = 0;
+    completed = 0;
+    canAnswer = true;
+    waitingForNext = false;
+    if (gameWords.length) loadWord();
+    updateUI();
+}
+
+function restartGame() { initGame(); }
+
+let historyVisible = false;
+historyBtn.onclick = () => {
+    historyVisible = !historyVisible;
+    historyListDiv.classList.toggle('show', historyVisible);
+    historyBtn.innerHTML = historyVisible ? '📜 過去（かこ）のヒントを隠（かく）す ▲' : '📜 過去（かこ）のヒントを表示（ひょうじ） ▼';
+};
+
+submitBtn.onclick = submitAnswer;
+nextHintBtn.onclick = nextHint;
+restartBtn.onclick = restartGame;
+answerInput.onkeypress = (e) => { if (e.key === 'Enter') submitAnswer(); };
+
+initGame();
+</script>
+</body>
+</html>
